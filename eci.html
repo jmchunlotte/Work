@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ECI 검토 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#1E2A4A;--navy-light:#2d3d5e;--primary:#4F8EF7;--primary-hover:#3a7ae0;--primary-light:#EBF2FF;--bg:#f4f6f9;--card:#fff;--border:#e5e9ef;--text:#1e293b;--text-main:#1a202c;--text-sub:#64748b;--text-muted:#6b7280;--shadow:0 2px 8px rgba(30,42,74,.06);--shadow-md:0 4px 16px rgba(30,42,74,.1);--radius:8px;--radius-lg:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.7}
+.hidden{display:none!important}
+.btn{cursor:pointer;border:none;border-radius:var(--radius);font-weight:600;font-size:15px;padding:11px 24px;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-hover);box-shadow:0 4px 12px rgba(79,142,247,.3)}
+.btn-secondary{background:transparent;color:var(--navy);border:2px solid var(--border)}.btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:#dc2626;color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-success{background:#16a34a;color:#fff}.btn-success:hover{background:#15803d}
+.btn-warning{background:transparent;color:var(--navy);border:2px solid var(--border)}.btn-warning:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-draft{background:#fff3cd;color:#92400e}
+.badge-submitted{background:#d1fae5;color:#065f46}
+/* landing */
+#viewLanding{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:20px;text-align:center;padding:24px;background:var(--bg);position:relative}
+.landing-logo-area{position:absolute;top:28px;left:32px;display:flex;align-items:center;gap:10px}
+.landing-title{font-size:2rem;font-weight:800;color:var(--navy);margin-bottom:4px;letter-spacing:-.5px}
+.landing-sub{font-size:14px;color:var(--text-muted);margin-bottom:28px;line-height:1.6}
+.landing-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.landing-notice{font-size:12px;color:#dc2626;margin-top:10px}
+.landing-admin-link{position:absolute;bottom:24px;left:32px;font-size:12px;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;gap:5px;transition:color .2s}
+.landing-admin-link:hover{color:var(--primary)}
+/* login */
+#viewAdminLogin{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login-card{background:#fff;border-radius:16px;padding:40px 36px;box-shadow:0 4px 24px rgba(0,0,0,.1);width:360px;text-align:center}
+.login-card h2{font-size:1.2rem;font-weight:800;color:#1e3a8a;margin-bottom:24px}
+.login-card input{width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:10px 14px;font-size:.95rem;outline:none;transition:border .15s;margin-bottom:12px}
+.login-card input:focus{border-color:#3b82f6}
+.err-msg{color:#dc2626;font-size:.8rem;margin-top:4px;min-height:18px}
+/* admin dash */
+.adm-header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md)}
+.adm-header h1{font-size:16px;font-weight:700}
+.adm-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--card);padding:0 24px}
+.adm-tab{padding:14px 24px;cursor:pointer;font-size:15px;font-weight:500;color:var(--text-muted);border-bottom:3px solid transparent;margin-bottom:-1px;transition:all .2s}
+.adm-tab:hover{color:var(--primary)}
+.adm-tab.active{color:var(--primary);border-color:var(--primary);font-weight:700}
+.adm-panel{padding:24px;max-width:1200px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.card-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+/* upload */
+.upload-zone{border:2px dashed #93c5fd;border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.upload-zone:hover{border-color:#3b82f6;background:#eff6ff}
+.upload-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+.stat-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;text-align:center}
+.stat-box .num{font-size:1.6rem;font-weight:900;color:#1d4ed8}
+.stat-box .lbl{font-size:.75rem;color:#64748b;margin-top:2px}
+/* submissions table */
+.sub-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.sub-table th{background:#1d4ed8;color:#fff;padding:10px 12px;text-align:left;white-space:nowrap;border:1px solid #1e40af}
+.sub-table td{padding:9px 12px;border:1px solid #e2e8f0;vertical-align:middle}
+.sub-table tbody tr:hover{background:#eff6ff;cursor:pointer}
+.sub-table tbody tr:nth-child(even){background:#f8fafc}
+.sub-table tbody tr:nth-child(even):hover{background:#eff6ff}
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#fff;border-radius:16px;padding:28px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+.modal-title{font-size:1.05rem;font-weight:800;color:#1e3a8a}
+.modal-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.modal-col-hd{font-size:.8rem;font-weight:700;color:#64748b;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #e2e8f0}
+.modal-item{background:#f8fafc;border-radius:8px;padding:12px;margin-bottom:10px}
+.modal-item-name{font-size:.8rem;font-weight:700;color:#1e3a8a;margin-bottom:6px}
+.modal-item-text{font-size:.82rem;color:#374151;white-space:pre-wrap}
+/* settings */
+.setting-section{margin-bottom:24px}
+.setting-label{font-size:.85rem;font-weight:700;color:#374151;margin-bottom:8px;display:block}
+.setting-inp{border:2px solid #e2e8f0;border-radius:8px;padding:10px 14px;font-size:.9rem;outline:none;width:100%;max-width:320px;transition:border .15s}
+.setting-inp:focus{border-color:#3b82f6}
+/* writer search */
+#viewWriterSearch.hidden{display:none!important}
+#viewWriterSearch:not(.hidden){display:flex!important}
+.search-card{background:#fff;border-radius:16px;padding:36px;box-shadow:0 4px 24px rgba(0,0,0,.1);width:100%;max-width:560px}
+.search-card h2{font-size:1.15rem;font-weight:800;color:var(--navy);margin-bottom:4px}
+.search-card p{font-size:.85rem;color:var(--text-muted);margin-bottom:24px}
+.search-wrap{position:relative}
+.search-inp{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;font-size:15px;outline:none;transition:all .2s}
+.search-inp:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,142,247,.12)}
+.ac-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);max-height:280px;overflow-y:auto;z-index:200}
+.ac-item{padding:12px 16px;font-size:13px;cursor:pointer;border-bottom:1px solid #f1f5f9;display:flex;gap:8px;align-items:center;transition:background .1s}
+.ac-item:hover{background:var(--primary-light)}
+.ac-item:last-child{border-bottom:none}
+.ac-name{font-weight:700;color:var(--navy);min-width:52px}
+.ac-detail{color:var(--text-muted);font-size:12px}
+.emp-card{background:var(--primary-light);border:1.5px solid rgba(79,142,247,.2);border-radius:12px;padding:20px;margin-top:16px}
+.emp-card-title{font-size:12px;font-weight:700;color:var(--primary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.emp-card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.emp-card-item{background:#fff;border-radius:8px;padding:10px 14px}
+.emp-card-item .lbl{font-size:10px;color:var(--text-muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px}
+.emp-card-item .val{font-size:14px;font-weight:600;color:var(--text-main)}
+/* writer form - fullscreen layout */
+#viewWriterForm{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:var(--bg)}
+.writer-header{background:var(--navy);color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;z-index:100;flex-shrink:0}
+.writer-header h1{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.writer-info-bar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;flex-shrink:0}
+.writer-info-bar .pill{display:inline-flex;align-items:center;gap:5px;background:var(--bg);padding:6px 14px;border-radius:20px;font-size:13px;color:var(--text-muted);font-weight:500}
+.writer-info-bar .pill strong{font-weight:700;color:var(--text)}
+.writer-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--card);padding:0 28px;flex-shrink:0}
+.writer-tab{padding:14px 24px;cursor:pointer;font-size:15px;font-weight:500;color:var(--text-muted);border-bottom:3px solid transparent;margin-bottom:-1px;transition:all .2s}
+.writer-tab:hover{color:var(--primary)}
+.writer-tab.active{color:var(--primary);border-color:var(--primary);font-weight:700}
+.writer-content{flex:1;overflow-y:auto;padding:0}
+.writer-panel{padding:24px 28px;max-width:100%;margin:0 auto}
+.action-bar{background:var(--card);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-shrink:0;box-shadow:0 -2px 8px rgba(0,0,0,.03)}
+.action-bar .status-text{margin-right:auto;font-size:13px;color:var(--text-muted)}
+/* review items - card row style */
+.review-item{background:#fff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:16px;overflow:hidden}
+.review-item-header{background:#1e3a8a;color:#fff;padding:10px 16px;font-size:.875rem;font-weight:700}
+.review-item-body{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0}
+.review-col{padding:14px 16px}
+.review-col:first-child{border-right:1px solid #e2e8f0;background:#f8fafc}
+.review-col-label{font-size:.72rem;font-weight:700;color:#94a3b8;margin-bottom:6px}
+.review-col-text{font-size:.83rem;color:#374151;white-space:pre-wrap;line-height:1.5}
+.review-col textarea{width:100%;border:2px solid #93c5fd;border-radius:6px;padding:8px 10px;font-size:.83rem;min-height:80px;resize:vertical;outline:none;font-family:inherit;transition:border .15s;line-height:1.5}
+.review-col textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.review-col textarea:disabled{background:#f3f4f6;color:#6b7280;border-color:#e2e8f0;cursor:not-allowed}
+.review-item-footer{padding:8px 16px;background:#f8fafc;font-size:.78rem;color:#64748b}
+.review-item-footer strong{color:#374151}
+.review-actions{display:flex;gap:12px;justify-content:flex-end;padding:16px 0;align-items:center}
+.empty-notice{text-align:center;padding:48px;color:#94a3b8;font-size:.9rem}
+/* ECI table specific */
+.eci-table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:var(--radius-lg);overflow:hidden;table-layout:fixed;box-shadow:var(--shadow)}
+.eci-table th{background:var(--navy);color:#fff;padding:13px 16px;text-align:center;white-space:nowrap;border:none;font-size:14px;font-weight:600;position:sticky;top:0;z-index:5}
+.eci-table th.col-tobe{background:var(--navy-light)}
+.eci-table td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:15px;line-height:1.7}
+.eci-table tr:hover{background:#f8fafc}
+.eci-table .border-expertise{border-left:4px solid var(--primary)}
+.eci-table .border-complexity{border-left:4px solid #8b5cf6}
+.eci-table .border-other{border-left:4px solid #10b981}
+.eci-table .cell-jg{font-weight:700;color:var(--navy);white-space:nowrap}
+.eci-table .cell-asis{background:#fafbfc;white-space:pre-wrap;line-height:1.8;font-size:15px;width:40%;vertical-align:top}
+.eci-table .cell-tobe{background:var(--card);padding:8px;width:40%;vertical-align:top}
+.eci-table .cell-tobe input,.eci-table .cell-tobe textarea{width:100%;padding:12px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:inherit;background:var(--card);outline:none;box-sizing:border-box;min-height:60px;transition:all .2s;line-height:1.7;resize:vertical}
+.eci-table .cell-tobe input:focus,.eci-table .cell-tobe textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,142,247,.12)}
+.gl-badge{display:inline-block;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:700}
+.gl-1{background:#dbeafe;color:#1e40af}
+.gl-2{background:#e0e7ff;color:#4338ca}
+.gl-3{background:#fef3c7;color:#92400e}
+.gl-4{background:#fce7f3;color:#9d174d}
+/* toast */
+#toast{position:fixed;bottom:28px;right:28px;z-index:9999;pointer-events:none}
+.toast-inner{padding:14px 24px;border-radius:var(--radius);font-size:14px;font-weight:600;color:#fff;box-shadow:var(--shadow-md);animation:slideUp .25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.toast-ok{background:#16a34a}.toast-err{background:#dc2626}.toast-info{background:var(--primary)}
+@media(max-width:640px){
+  .modal-2col{grid-template-columns:1fr}
+  .review-item-body{grid-template-columns:1fr}
+  .review-col:first-child{border-right:none;border-bottom:1px solid #e2e8f0}
+  .emp-card-grid{grid-template-columns:1fr 1fr}
+  .landing-btns{flex-direction:column}
+  .writer-info-bar{flex-direction:column;gap:4px}
+  .eci-table{min-width:auto}
+  .eci-table .cell-meta{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ 화면 1: 랜딩 ════ -->
+<div id="viewLanding">
+  <div style="position:relative;z-index:1;max-width:560px;width:100%">
+    <div style="background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:40px;position:relative">
+
+      <!-- 상단 정보 -->
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted);margin-bottom:30px;border-bottom:1px solid var(--border);padding-bottom:15px">
+        <div>롯데이노베이트 / <span style="font-weight:500">ECI 검토</span></div>
+        <div id="landingDate"></div>
+      </div>
+
+      <!-- 타이틀 -->
+      <div style="margin-bottom:24px">
+        <span style="font-size:14px;font-weight:700;color:#dc2626;letter-spacing:.5px;display:block;margin-bottom:8px">ECI / 특화ECI / 보조지표</span>
+        <h1 style="font-size:28px;font-weight:800;color:var(--navy);margin:0;word-break:keep-all;line-height:1.3">데이터 업데이트 시스템</h1>
+      </div>
+
+      <!-- 안내 본문 -->
+      <div style="background:#f8f9fa;border-radius:12px;padding:24px;margin-bottom:28px">
+        <p style="margin:0 0 12px;font-size:15px;color:var(--text-main);font-weight:600">본 데이터는 향후 GL인증심사의 주요 평가항목인 아래 항목에 직접적으로 활용될 예정입니다.</p>
+        <ul style="list-style:none;padding:0;margin:0">
+          <li style="position:relative;padding-left:18px;font-size:14px;color:#555;margin-bottom:8px"><span style="position:absolute;left:0;color:#dc2626;font-weight:bold">•</span>Self-nomination 평가</li>
+          <li style="position:relative;padding-left:18px;font-size:14px;color:#555;margin-bottom:8px"><span style="position:absolute;left:0;color:#dc2626;font-weight:bold">•</span>동료/보임 평가</li>
+          <li style="position:relative;padding-left:18px;font-size:14px;color:#555;margin-bottom:0"><span style="position:absolute;left:0;color:#dc2626;font-weight:bold">•</span>상위GL부합도 심의</li>
+        </ul>
+      </div>
+
+      <p style="font-size:14px;color:#555;text-align:center;margin-bottom:24px">가이드를 참고하시어 꼼꼼히 작성을 부탁드립니다.</p>
+
+      <!-- 작성하기 버튼 -->
+      <button onclick="gotoWriter()" style="display:block;width:100%;padding:16px;background:var(--navy);color:#fff;text-align:center;border:none;border-radius:8px;font-weight:600;font-size:16px;cursor:pointer;transition:all .2s;font-family:inherit"
+        onmouseover="this.style.background='#1a252f';this.style.transform='translateY(-2px)';this.style.boxShadow='0 5px 15px rgba(0,0,0,.1)'"
+        onmouseout="this.style.background='var(--navy)';this.style.transform='';this.style.boxShadow=''">
+        작성하기
+      </button>
+      <div id="noDataNotice" class="landing-notice hidden" style="text-align:center;margin-top:10px">관리자가 아직 데이터를 업로드하지 않았습니다.</div>
+    </div>
+  </div>
+
+  <div class="landing-admin-link" onclick="gotoAdminLogin()">
+    <i class="fa-solid fa-lock"></i> 관리자 로그인
+  </div>
+  <div style="position:absolute;bottom:24px;right:32px;font-size:11px;color:var(--text-muted);letter-spacing:1px">© 2026 LOTTE INNOVATE</div>
+</div>
+
+<!-- ════ 화면 2-1: 관리자 로그인 ════ -->
+<div id="viewAdminLogin" class="hidden">
+  <div class="login-card">
+    <h2>🔒 관리자 로그인</h2>
+    <input id="adminPwInput" type="password" placeholder="비밀번호를 입력하세요"
+      onkeydown="if(event.key==='Enter')doAdminLogin()"/>
+    <div id="adminPwErr" class="err-msg"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="doAdminLogin()">로그인</button>
+    <button class="btn btn-secondary btn-sm" style="margin-top:12px" onclick="showView('viewLanding')">← 돌아가기</button>
+  </div>
+</div>
+
+<!-- ════ 화면 2-2: 관리자 대시보드 ════ -->
+<div id="viewAdminDash" class="hidden">
+  <div class="adm-header">
+    <h1>⚙️ 관리자 대시보드</h1>
+    <button class="btn btn-secondary btn-sm" onclick="showView('viewLanding')">← 나가기</button>
+  </div>
+  <div class="adm-tabs">
+    <div class="adm-tab active" data-admtab="submissions" onclick="switchAdmTab('submissions')">📊 제출 현황</div>
+    <div class="adm-tab" data-admtab="upload" onclick="switchAdmTab('upload')">📂 엑셀 업로드</div>
+    <div class="adm-tab" data-admtab="reset" onclick="switchAdmTab('reset')">🔄 데이터 초기화</div>
+    <div class="adm-tab" data-admtab="settings" onclick="switchAdmTab('settings')">🔧 설정</div>
+  </div>
+
+  <!-- 탭1 제출 현황 -->
+  <div id="admPanelSubmissions" class="adm-panel">
+    <div class="card">
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between">
+        <span>📊 제출 현황</span>
+        <button class="btn btn-success btn-sm" onclick="exportSubmissions()">📥 엑셀 다운로드</button>
+      </div>
+      <div id="submissionsTableWrap" style="overflow-x:auto"></div>
+    </div>
+  </div>
+
+  <!-- 탭2 엑셀 업로드 -->
+  <div id="admPanelUpload" class="adm-panel hidden">
+    <div class="card">
+      <div class="card-title">📂 엑셀 파일 업로드</div>
+      <!-- input을 upload-zone 밖으로 분리 → 클릭 이벤트 충돌 방지 -->
+      <div class="upload-zone">
+        <p style="font-size:2rem;margin-bottom:8px">📎</p>
+        <p style="font-size:.95rem;font-weight:700;color:#1d4ed8;margin-bottom:8px">엑셀 파일을 선택해주세요</p>
+        <p style="font-size:.8rem;color:#64748b;margin-bottom:16px">
+          .xlsx / .xls 파일 지원<br>
+          필수 시트: 보임자명부 / 부서별직무현황 / 기존ECI / 특화ECI / 보조지표
+        </p>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls"
+          onchange="handleFileSelect(this)"
+          style="font-size:14px;padding:8px"/>
+      </div>
+      <div id="uploadProgress" style="display:none;margin-top:12px;padding:12px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px">
+        <span id="uploadProgressText" style="font-size:.85rem;color:#1d4ed8;font-weight:600">파일 읽는 중...</span>
+      </div>
+      <div id="uploadErrMsg" style="color:#dc2626;font-size:.85rem;margin-top:8px;min-height:0;white-space:pre-wrap;border-radius:6px;padding:0"></div>
+      <div id="uploadSuccessMsg" style="color:#16a34a;font-size:.85rem;margin-top:8px;min-height:0;white-space:pre-wrap;border-radius:6px;padding:0"></div>
+      <div id="uploadStats" class="upload-stats hidden"></div>
+      <div id="uploadHistory" style="margin-top:12px;font-size:.8rem;color:#64748b"></div>
+    </div>
+  </div>
+
+
+  <!-- 탭3 데이터 초기화 -->
+  <div id="admPanelReset" class="adm-panel hidden">
+    <div class="card">
+      <div class="card-title">🔄 작성 데이터 초기화</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px">최종제출 후 초기화가 필요한 팀의 데이터를 삭제합니다. 삭제된 데이터는 복구할 수 없습니다.</p>
+
+      <!-- 팀별 초기화 -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px">📌 팀별 초기화</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <select id="resetTeamSelect" style="flex:1;max-width:300px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;outline:none;font-family:inherit">
+            <option value="">-- 팀 선택 --</option>
+          </select>
+          <button class="btn btn-sm" style="background:#dc2626;color:#fff;padding:10px 20px" onclick="resetTeamData()">
+            <i class="fa-solid fa-trash"></i> 선택 팀 초기화
+          </button>
+        </div>
+        <div id="resetTeamResult" style="font-size:13px;color:var(--text-muted)"></div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:24px 0"/>
+
+      <!-- 전체 초기화 -->
+      <div>
+        <div style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:8px">⚠️ 전체 팀 초기화</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">모든 작성자의 임시저장 및 최종제출 데이터를 삭제합니다.</p>
+        <button class="btn btn-sm" style="background:#dc2626;color:#fff;padding:10px 20px" onclick="resetAllData()">
+          <i class="fa-solid fa-exclamation-triangle"></i> 전체 데이터 초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탭4 설정 -->
+  <div id="admPanelSettings" class="adm-panel hidden">
+    <div class="card">
+      <div class="card-title">🔧 설정</div>
+      <div class="setting-section">
+        <label class="setting-label">관리자 비밀번호 변경</label>
+        <input class="setting-inp" type="password" id="newPwInput" placeholder="새 비밀번호"/>
+        <input class="setting-inp" type="password" id="newPwConfirm" placeholder="비밀번호 확인" style="margin-top:8px;display:block"/>
+        <div id="pwChangeMsg" class="err-msg"></div>
+        <button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="changeAdminPw()">비밀번호 변경</button>
+      </div>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0"/>
+      <div class="setting-section">
+        <label class="setting-label" style="color:#dc2626">⚠️ 제출 데이터 초기화</label>
+        <p style="font-size:.82rem;color:#64748b;margin-bottom:12px">모든 작성자의 제출 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p>
+        <button class="btn btn-danger btn-sm" onclick="clearAllSubmissions()">전체 데이터 초기화</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ 화면 3-1: 작성자 이름 검색 ════ -->
+<div id="viewWriterSearch" class="hidden" style="display:none;flex-direction:column;min-height:100vh;background:var(--bg)">
+  <!-- 상단 헤더 -->
+  <div style="background:var(--navy);padding:0 40px;height:60px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.18)">
+    <div style="display:flex;align-items:center;gap:10px;color:#fff;font-size:16px;font-weight:700">
+      <i class="fa-solid fa-chart-line" style="color:var(--primary);font-size:18px"></i>
+      ECI 검토 시스템
+    </div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:#cbd5e1;border:1px solid rgba(255,255,255,.15)" onclick="showView('viewLanding')">
+      <i class="fa-solid fa-arrow-left"></i> 홈으로
+    </button>
+  </div>
+
+  <!-- 메인 콘텐츠 -->
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px">
+    <div style="width:100%;max-width:560px;display:flex;flex-direction:column;gap:20px">
+
+      <!-- 페이지 타이틀 -->
+      <div style="text-align:center;margin-bottom:8px">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:700;padding:5px 14px;border-radius:20px;letter-spacing:.8px;margin-bottom:14px">
+          <i class="fa-solid fa-pen-to-square"></i> ECI 검토 작성
+        </div>
+        <h1 style="font-size:24px;font-weight:700;color:var(--navy);letter-spacing:-.5px;line-height:1.3">검토 대상자를 선택해주세요</h1>
+        <p style="margin-top:8px;font-size:14px;color:var(--text-muted);line-height:1.6">임직원 이름을 검색하여 ECI 검토를 시작합니다.</p>
+      </div>
+
+      <!-- 검색 카드 -->
+      <div class="card" style="padding:28px 32px">
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:1px;margin-bottom:10px">
+          <i class="fa-solid fa-magnifying-glass" style="margin-right:4px"></i> 임직원 검색
+        </div>
+        <div class="search-wrap" style="position:relative">
+          <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;pointer-events:none;z-index:1"></i>
+          <input id="writerSearchInput" type="text"
+            placeholder="이름을 입력하여 임직원명부에서 검색하세요."
+            autocomplete="off" oninput="onWriterSearch(this.value)" onblur="scheduleCloseDropdown()"
+            style="width:100%;height:52px;border:1.5px solid var(--border);border-radius:10px;padding:0 16px 0 46px;font-size:15px;color:var(--text-main);background:#fafbfc;outline:none;transition:all .2s;font-family:inherit"/>
+          <div id="writerDropdown" class="ac-dropdown hidden"></div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px">
+          <i class="fa-solid fa-circle-info" style="font-size:11px"></i> 한글 이름 입력 시 자동 검색됩니다.
+        </div>
+      </div>
+
+      <!-- 결과 카드 (직원 선택 시 표시) -->
+      <div id="writerEmpCard"></div>
+      <div id="writerSearchErr" class="err-msg"></div>
+
+      <!-- 작성 시작 버튼 -->
+      <div style="display:flex;gap:12px;justify-content:center">
+        <button class="btn btn-primary" id="btnStartWrite" disabled onclick="startWriting()" style="padding:0 32px;height:50px;font-size:15px;border-radius:10px;box-shadow:0 4px 14px rgba(79,142,247,.35)">
+          작성 시작 <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <div style="text-align:center;padding:16px;font-size:12px;color:var(--text-muted)">
+    © 2026 ECI Review System · LOTTE INNOVATE
+  </div>
+</div>
+
+<!-- ════ 화면 3-2: 작성자 검토 폼 ════ -->
+<div id="viewWriterForm" class="hidden">
+  <div class="writer-header">
+    <h1>📋 ECI 검토</h1>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)" onclick="showView('viewWriterSearch')">← 나가기</button>
+  </div>
+  <div class="writer-info-bar">
+    <div class="pill">✍️ <strong id="wInfoName">-</strong></div>
+    <div class="pill">직책: <strong id="wInfoPos">-</strong></div>
+    <div class="pill">팀: <strong id="wInfoTeam">-</strong></div>
+    <div class="pill" id="wStatusBadge"></div>
+  </div>
+  <div class="writer-tabs">
+    <div class="writer-tab active" data-wtab="eci" onclick="switchWriterTab('eci')">ECI 검토</div>
+    <div class="writer-tab" data-wtab="special" onclick="switchWriterTab('special')">특화ECI 검토</div>
+    <div class="writer-tab" data-wtab="auxiliary" onclick="switchWriterTab('auxiliary')">보조지표 검토</div>
+  </div>
+  <div class="writer-content">
+    <div id="writerPanelEci" class="writer-panel"></div>
+    <div id="writerPanelSpecial" class="writer-panel hidden"></div>
+    <div id="writerPanelAuxiliary" class="writer-panel hidden"></div>
+  </div>
+  <div class="action-bar">
+    <span class="status-text" id="saveStatusMsg"></span>
+    <button class="btn btn-secondary" id="btnTempSave" onclick="tempSave()">💾 임시저장</button>
+    <button class="btn btn-primary" id="btnFinalSubmit" onclick="finalSubmit()" style="background:#1e40af">✅ 최종제출</button>
+  </div>
+</div>
+
+<!-- 상세 모달 -->
+<div id="detailModal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title" id="modalTitle"></div>
+      <button onclick="closeModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#64748b;line-height:1">✕</button>
+    </div>
+    <div id="modalBody"></div>
+    <div style="text-align:right;margin-top:16px">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div id="toast" class="hidden"><div id="toastInner" class="toast-inner"></div></div>
+
+<script>
+/* ══ 상수 & 유틸 ══ */
+const LS_EXCEL = 'eciSystem_excelData';
+const LS_SUBS  = 'eciSystem_submissions';
+const LS_CFG   = 'eciSystem_adminConfig';
+
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }
+function lsSet(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+function getConfig(){ return lsGet(LS_CFG) || { password:'admin1234' }; }
+function getExcelData(){ return lsGet(LS_EXCEL); }
+function getSubmissions(){ return lsGet(LS_SUBS) || []; }
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function genId(){ return 'sub_'+Date.now()+'_'+Math.random().toString(36).slice(2,8); }
+function fmtTime(iso){ if(!iso) return '-'; try{ return new Date(iso).toLocaleString('ko-KR'); }catch{ return iso; } }
+
+let _toastTimer = null;
+function showToast(msg, type='ok'){
+  const el=document.getElementById('toast'), inner=document.getElementById('toastInner');
+  inner.className='toast-inner '+(type==='ok'?'toast-ok':type==='err'?'toast-err':'toast-info');
+  inner.textContent=msg;
+  el.classList.remove('hidden');
+  if(_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>el.classList.add('hidden'), 2800);
+}
+
+function showView(id){
+  ['viewLanding','viewAdminLogin','viewAdminDash','viewWriterSearch','viewWriterForm']
+    .forEach(v=>document.getElementById(v).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+/* ══ 랜딩 ══ */
+function initLanding(){
+  const data=getExcelData();
+  document.getElementById('noDataNotice').classList.toggle('hidden', !!data);
+  var dateEl=document.getElementById('landingDate');
+  if(dateEl) dateEl.textContent=new Date().toISOString().slice(0,10);
+}
+function gotoWriter(){
+  resetWriterSearch();
+  showView('viewWriterSearch');
+}
+function gotoAdminLogin(){
+  document.getElementById('adminPwInput').value='';
+  document.getElementById('adminPwErr').textContent='';
+  showView('viewAdminLogin');
+}
+
+/* ══ 관리자 로그인 ══ */
+function doAdminLogin(){
+  const pw=document.getElementById('adminPwInput').value;
+  if(pw===getConfig().password){
+    document.getElementById('adminPwErr').textContent='';
+    showView('viewAdminDash');
+    switchAdmTab('submissions');
+    renderAdmUpload();
+  } else {
+    document.getElementById('adminPwErr').textContent='비밀번호가 올바르지 않습니다.';
+  }
+}
+
+/* ══ 관리자 탭 ══ */
+function renderSubmissionsTable(){
+  var wrap=document.getElementById('submissionsTableWrap');
+  if(!wrap) return;
+  var subs=[];
+  try{subs=JSON.parse(localStorage.getItem('eciSystem_submissions'))||[];}catch(e){subs=[];}
+
+  // 전체 부서 수 (엑셀 데이터 기준)
+  var totalDepts=0;
+  try{
+    var data=JSON.parse(localStorage.getItem('eciSystem_excelData'));
+    if(data&&data.employees){
+      var deptSet={};
+      data.employees.forEach(function(e){var d=String(e['부서']||e['팀']||'').trim();if(d)deptSet[d]=1;});
+      totalDepts=Object.keys(deptSet).length;
+    }
+  }catch(e){}
+
+  if(!subs.length){
+    wrap.innerHTML='<div style="text-align:center;padding:40px;color:#94a3b8">아직 제출/저장된 데이터가 없습니다.<br><span style="font-size:12px">작성자가 임시저장 또는 최종제출을 하면 여기에 표시됩니다.</span></div>';
+    return;
+  }
+
+  // 탭별 통계
+  var tabNames=['기존ECI','특화ECI','보조지표'];
+  var html='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px">';
+  tabNames.forEach(function(tab){
+    var tabSubs=subs.filter(function(s){return s.tab===tab;});
+    var subCnt=tabSubs.filter(function(s){return s.status==='submitted';}).length;
+    var drCnt=tabSubs.filter(function(s){return s.status==='draft';}).length;
+    var deptsDone={};
+    tabSubs.forEach(function(s){var d=(s.department&&(s.department['팀']||s.department['부서']))||'';if(d)deptsDone[d]=1;});
+    var doneDepts=Object.keys(deptsDone).length;
+    var color=tab==='기존ECI'?'#2563eb':tab==='특화ECI'?'#7c3aed':'#059669';
+    html+='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;border-top:4px solid '+color+'">';
+    html+='<div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:14px">'+tab+'</div>';
+    html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:12px">';
+    html+='<div><div style="font-size:22px;font-weight:900;color:#16a34a">'+subCnt+'</div><div style="font-size:11px;color:#64748b">제출완료</div></div>';
+    html+='<div><div style="font-size:22px;font-weight:900;color:#d97706">'+drCnt+'</div><div style="font-size:11px;color:#64748b">작성중</div></div>';
+    html+='<div><div style="font-size:22px;font-weight:900;color:#2563eb">'+(subCnt+drCnt)+'</div><div style="font-size:11px;color:#64748b">전체</div></div>';
+    html+='</div>';
+    html+='<div style="background:#f8fafc;border-radius:6px;padding:8px 12px;font-size:12px;color:#475569;text-align:center">';
+    html+='작성 팀: <strong style="color:'+color+'">'+doneDepts+'</strong>';
+    if(totalDepts) html+=' / '+totalDepts+'팀';
+    html+='</div></div>';
+  });
+  html+='</div>';
+
+  // 전체 요약
+  var submitted=subs.filter(function(s){return s.status==='submitted';}).length;
+  var draft=subs.filter(function(s){return s.status==='draft';}).length;
+  html+='<div style="display:flex;gap:12px;margin-bottom:20px">';
+  html+='<div style="background:#dcfce7;border-radius:8px;padding:14px 20px;text-align:center;flex:1"><div style="font-size:24px;font-weight:900;color:#16a34a">'+submitted+'</div><div style="font-size:11px;color:#166534">제출완료</div></div>';
+  html+='<div style="background:#fef3c7;border-radius:8px;padding:14px 20px;text-align:center;flex:1"><div style="font-size:24px;font-weight:900;color:#d97706">'+draft+'</div><div style="font-size:11px;color:#92400e">작성중</div></div>';
+  html+='<div style="background:#eff6ff;border-radius:8px;padding:14px 20px;text-align:center;flex:1"><div style="font-size:24px;font-weight:900;color:#2563eb">'+(submitted+draft)+'</div><div style="font-size:11px;color:#1e40af">전체</div></div>';
+  html+='</div>';
+
+  // 목록 테이블
+  html+='<div style="font-weight:700;color:#1e293b;margin-bottom:10px;font-size:14px">📋 전체 제출 목록</div>';
+  html+='<table class="sub-table"><thead><tr><th>작성자</th><th>직책</th><th>부서/팀</th><th>일시</th><th>탭</th><th>상태</th></tr></thead><tbody>';
+  subs.forEach(function(s,i){
+    var dept=(s.department&&(s.department['팀']||s.department['부서']))||'-';
+    var badge=s.status==='submitted'?'<span class="badge badge-submitted">제출완료</span>':'<span class="badge badge-draft">작성중</span>';
+    html+='<tr onclick="showDetailModal('+i+')" style="cursor:pointer"><td><strong>'+esc(s.authorName||'-')+'</strong></td><td>'+esc(s.position||'-')+'</td><td>'+esc(dept)+'</td><td>'+fmtTime(s.submittedAt||s.savedAt)+'</td><td>'+esc(s.tab||'-')+'</td><td>'+badge+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+}
+
+function switchAdmTab(tab){
+  document.querySelectorAll('.adm-tab').forEach(function(t){t.classList.toggle('active',t.dataset.admtab===tab);});
+  ['upload','submissions','settings','reset'].forEach(function(t){
+    var id='admPanel'+t.charAt(0).toUpperCase()+t.slice(1);
+    var el=document.getElementById(id);
+    if(el) el.classList.toggle('hidden', t!==tab);
+  });
+  if(tab==='submissions'){
+    try{ renderSubmissionsTable(); }
+    catch(e){ document.getElementById('submissionsTableWrap').innerHTML='<div style="color:red;padding:20px">오류: '+e.message+'</div>'; }
+  }
+  if(tab==='reset') populateResetTeams();
+}
+
+/* ══ 데이터 초기화 ══ */
+function populateResetTeams(){
+  var sel=document.getElementById('resetTeamSelect');
+  sel.innerHTML='<option value="">-- 팀 선택 --</option>';
+  var subs=[];
+  try{subs=JSON.parse(localStorage.getItem('eciSystem_submissions'))||[];}catch(e){}
+  var teams={};
+  subs.forEach(function(s){
+    var t=(s.department&&(s.department['팀']||s.department['부서']))||s.authorName||'';
+    if(t) teams[t]=1;
+  });
+  Object.keys(teams).sort().forEach(function(t){
+    sel.innerHTML+='<option value="'+t+'">'+t+'</option>';
+  });
+  document.getElementById('resetTeamResult').textContent='현재 '+subs.length+'건의 데이터가 있습니다. ('+Object.keys(teams).length+'개 팀)';
+}
+
+function resetTeamData(){
+  var team=document.getElementById('resetTeamSelect').value;
+  if(!team){showToast('팀을 선택해주세요.','err');return;}
+  if(!confirm('['+team+'] 팀의 모든 작성 데이터를 삭제합니다. 계속하시겠습니까?')) return;
+  var subs=[];
+  try{subs=JSON.parse(localStorage.getItem('eciSystem_submissions'))||[];}catch(e){}
+  var before=subs.length;
+  subs=subs.filter(function(s){
+    var t=(s.department&&(s.department['팀']||s.department['부서']))||'';
+    return t!==team;
+  });
+  localStorage.setItem('eciSystem_submissions',JSON.stringify(subs));
+  var deleted=before-subs.length;
+  showToast('['+team+'] 팀 데이터 '+deleted+'건 삭제 완료','ok');
+  populateResetTeams();
+}
+
+function resetAllData(){
+  if(!confirm('⚠️ 모든 팀의 작성 데이터를 삭제합니다. 이 작업은 되돌릴 수 없습니다. 계속하시겠습니까?')) return;
+  if(!confirm('정말 삭제하시겠습니까? 마지막 확인입니다.')) return;
+  localStorage.setItem('eciSystem_submissions',JSON.stringify([]));
+  showToast('✅ 전체 데이터가 초기화되었습니다.','ok');
+  populateResetTeams();
+}
+</script>
+
+<script>
+/* ══ 관리자 - 엑셀 업로드 ══ */
+function renderAdmUpload(){
+  const data=getExcelData();
+  setUploadErr('');
+  setUploadSuccess('');
+  if(data){ showUploadStats(data); } else {
+    document.getElementById('uploadStats').classList.add('hidden');
+    document.getElementById('uploadHistory').textContent='';
+  }
+}
+
+function handleFileSelect(input){
+  const file=input.files[0];
+  if(!file) return;
+
+  // 진행상황 표시
+  const prog=document.getElementById('uploadProgress');
+  const progText=document.getElementById('uploadProgressText');
+  prog.style.display='block';
+  progText.textContent='📂 파일 선택됨: '+file.name;
+
+  // 라이브러리 로드 확인
+  if(typeof XLSX === 'undefined'){
+    prog.style.display='none';
+    setUploadErr('⚠️ XLSX 라이브러리가 로드되지 않았습니다. 인터넷 연결을 확인하고 페이지를 새로고침 해주세요.');
+    input.value=''; return;
+  }
+
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(!['xlsx','xls'].includes(ext)){
+    prog.style.display='none';
+    setUploadErr('⚠️ .xlsx 또는 .xls 파일만 업로드 가능합니다. (선택된 파일: '+file.name+')');
+    input.value=''; return;
+  }
+
+  const existing=getExcelData();
+  if(existing && !confirm('기존 데이터를 덮어씁니다. 계속하시겠습니까?')){
+    prog.style.display='none';
+    input.value=''; return;
+  }
+
+  setUploadErr('');
+  progText.textContent='📖 엑셀 파일 읽는 중...';
+  // 비동기 처리를 위해 setTimeout으로 UI 업데이트 후 읽기
+  setTimeout(()=>readExcelFile(file), 50);
+  input.value='';
+}
+
+/** 시트명 유연 매칭: 공백 제거 + 소문자 + 특수문자 제거 후 비교 */
+function findSheet(wb, targetName){
+  const norm = s => s.replace(/[\s\-_\.]/g,'').toLowerCase();
+  const target = norm(targetName);
+  // 1순위: 완전 일치
+  const exact = wb.SheetNames.find(n => n === targetName);
+  if(exact) return exact;
+  // 2순위: 정규화 일치
+  const matched = wb.SheetNames.find(n => norm(n) === target);
+  return matched || null;
+}
+
+function readExcelFile(file){
+  const reader = new FileReader();
+  const prog=document.getElementById('uploadProgress');
+  const progText=document.getElementById('uploadProgressText');
+
+  reader.onerror = function(){
+    prog.style.display='none';
+    setUploadErr('⚠️ 파일 읽기 실패: 파일이 손상되었거나 접근할 수 없습니다.');
+  };
+
+  reader.onload = function(e){
+    try{
+      progText.textContent='🔄 엑셀 데이터 파싱 중...';
+      const wb = XLSX.read(e.target.result, {type:'array', raw:true, codepage:65001});
+
+      console.log('[ECI] 엑셀 시트 목록:', wb.SheetNames);
+      console.log('[ECI] 시트명 hex:', wb.SheetNames.map(n=>[...n].map(c=>c.codePointAt(0).toString(16)).join(' ')));
+
+      const sheetMap = {
+        employees:  '보임자명부',
+        deptJob:    '부서별직무현황',
+        eci:        '기존ECI',
+        specialEci: '특화ECI',
+        auxiliary:  '보조지표'
+      };
+
+      const resolved = {};
+      const missing  = [];
+
+      for(const [key, name] of Object.entries(sheetMap)){
+        const actual = findSheet(wb, name);
+        if(actual){
+          resolved[key] = actual;
+        } else {
+          missing.push(name);
+        }
+      }
+
+      if(missing.length){
+        setUploadSuccess('');
+        setUploadErr(
+          '⚠️ 필수 시트를 찾을 수 없습니다: ' + missing.join(', ') +
+          '\n실제 시트 목록: [' + wb.SheetNames.join('] / [') + ']' +
+          '\n\n※ 파일을 닫은 후 업로드하거나, 파일을 다시 .xlsx로 저장 후 시도해주세요.'
+        );
+        return;
+      }
+
+      const toJSON = sheetName =>
+        XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {defval:'', raw:false});
+
+      const data = {
+        employees:  toJSON(resolved.employees),
+        deptJob:    toJSON(resolved.deptJob),
+        eci:        toJSON(resolved.eci),
+        specialEci: toJSON(resolved.specialEci),
+        auxiliary:  toJSON(resolved.auxiliary),
+        uploadedAt: new Date().toISOString(),
+        fileName:   file.name
+      };
+
+      console.log('[ECI] 행 수:', {
+        보임자명부: data.employees.length,
+        부서별직무현황: data.deptJob.length,
+        기존ECI: data.eci.length,
+        특화ECI: data.specialEci.length,
+        보조지표: data.auxiliary.length
+      });
+      if(data.employees[0]) console.log('[ECI] 보임자명부 컬럼:', Object.keys(data.employees[0]));
+      if(data.eci[0])       console.log('[ECI] 기존ECI 컬럼:',    Object.keys(data.eci[0]));
+
+      lsSet(LS_EXCEL, data);
+      showUploadStats(data);
+      setUploadErr('');
+      setUploadSuccess(
+        '✅ 업로드 성공: ' + file.name + '\n' +
+        '보임자명부 ' + data.employees.length + '건 / ' +
+        '부서별직무현황 ' + data.deptJob.length + '건 / ' +
+        '기존ECI ' + data.eci.length + '건 / ' +
+        '특화ECI ' + data.specialEci.length + '건 / ' +
+        '보조지표 ' + data.auxiliary.length + '건'
+      );
+      showToast('✅ 업로드 완료: '+file.name, 'ok');
+      progText.textContent='✅ 업로드 완료!';
+      setTimeout(()=>{ prog.style.display='none'; }, 2000);
+
+    } catch(err){
+      console.error('[ECI] 파싱 오류:', err);
+      prog.style.display='none';
+      setUploadSuccess('');
+      setUploadErr('⚠️ 파일 파싱 오류: ' + err.message +
+        '\n(파일이 손상되었거나 지원되지 않는 형식일 수 있습니다)');
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+        '\n(파일이 손상되었거나 지원되지 않는 형식일 수 있습니다)');
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+function setUploadErr(msg){
+  const el = document.getElementById('uploadErrMsg');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.padding = msg ? '10px 12px' : '0';
+  el.style.background = msg ? '#fef2f2' : '';
+  el.style.border = msg ? '1px solid #fecaca' : 'none';
+  if(msg) setUploadSuccess(''); // 에러 표시 시 성공 메시지 제거
+}
+
+function setUploadSuccess(msg){
+  const el = document.getElementById('uploadSuccessMsg');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.whiteSpace = 'pre-wrap';
+  el.style.padding = msg ? '10px 12px' : '0';
+  el.style.background = msg ? '#f0fdf4' : '';
+  el.style.border = msg ? '1px solid #bbf7d0' : 'none';
+}
+
+function showUploadStats(data){
+  const el=document.getElementById('uploadStats');
+  el.classList.remove('hidden');
+  const sheets=[
+    {key:'employees',  label:'보임자명부'},
+    {key:'deptJob',    label:'부서별직무현황'},
+    {key:'eci',        label:'기존ECI'},
+    {key:'specialEci', label:'특화ECI'},
+    {key:'auxiliary',  label:'보조지표'}
+  ];
+  el.innerHTML=sheets.map(s=>
+    `<div class="stat-box">
+      <div class="num">${(data[s.key]||[]).length}</div>
+      <div class="lbl">${s.label}</div>
+    </div>`
+  ).join('');
+  document.getElementById('uploadHistory').innerHTML=
+    `📅 마지막 업로드: ${fmtTime(data.uploadedAt)}`+
+    (data.fileName?` &nbsp;|&nbsp; 파일명: <strong>${esc(data.fileName)}</strong>`:'');
+}
+
+/* ══ 관리자 - 제출 현황 ══ */
+function showDetailModal(idx){
+  var s=getSubmissions()[idx];
+  if(!s) return;
+  var dept=s.department||{};
+  document.getElementById('modalTitle').textContent=s.authorName+' ('+s.position+') — '+s.tab;
+  var body='<div style="margin-bottom:12px;font-size:13px;color:#64748b">';
+  body+='직무그룹: <strong>'+esc(s.jobGroup||'-')+'</strong> | ';
+  body+='팀: <strong>'+esc(dept['팀']||dept['부서']||'-')+'</strong> | ';
+  body+='상태: '+(s.status==='submitted'?'<span class="badge badge-submitted">제출완료</span>':'<span class="badge badge-draft">작성중</span>');
+  body+='</div>';
+  if(s.items&&s.items.length){
+    body+='<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:12px"><thead><tr style="background:#f8fafc"><th style="padding:8px;border:1px solid #e2e8f0;text-align:left">항목</th><th style="padding:8px;border:1px solid #e2e8f0;text-align:left">기존</th><th style="padding:8px;border:1px solid #e2e8f0;text-align:left">수정내용</th></tr></thead><tbody>';
+    s.items.forEach(function(it){
+      body+='<tr><td style="padding:6px 8px;border:1px solid #e2e8f0;font-size:12px">'+esc(it.itemName||'')+'</td><td style="padding:6px 8px;border:1px solid #e2e8f0;white-space:pre-wrap">'+esc(it.original||'-')+'</td><td style="padding:6px 8px;border:1px solid #e2e8f0;white-space:pre-wrap;color:#1e40af">'+esc(it.updated||'-')+'</td></tr>';
+    });
+    body+='</tbody></table>';
+  }
+  document.getElementById('modalBody').innerHTML=body;
+  document.getElementById('detailModal').classList.remove('hidden');
+}
+
+function closeModal(){ document.getElementById('detailModal').classList.add('hidden'); }
+
+function exportSubmissions(){
+  var subs=getSubmissions();
+  if(!subs.length){ showToast('다운로드할 데이터가 없습니다.','err'); return; }
+  if(typeof XLSX==='undefined'){ showToast('XLSX 라이브러리가 로드되지 않았습니다.','err'); return; }
+  var rows=[];
+  subs.forEach(function(s){
+    var dept=s.department||{};
+    (s.items||[]).forEach(function(it){
+      rows.push({
+        '작성자명':s.authorName||'','직책':s.position||'','직무그룹':s.jobGroup||'',
+        '본부':dept['본부']||'','부문':dept['부문']||'',
+        '팀':dept['팀']||'','담당':dept['담당']||'',
+        '탭구분':s.tab||'','항목명':it.itemName||'','기존자료':it.original||'',
+        '업데이트내용':it.updated||'',
+        '상태':s.status==='submitted'?'제출완료':'작성중',
+        '저장일시':fmtTime(s.savedAt),'제출일시':fmtTime(s.submittedAt)
+      });
+    });
+  });
+  var ws=XLSX.utils.json_to_sheet(rows);
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'ECI검토결과');
+  XLSX.writeFile(wb,'ECI검토결과_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showToast('✅ 엑셀 다운로드 완료','ok');
+}
+
+/* ══ 관리자 - 설정 ══ */
+function changeAdminPw(){
+  const np=document.getElementById('newPwInput').value.trim();
+  const nc=document.getElementById('newPwConfirm').value.trim();
+  const msg=document.getElementById('pwChangeMsg');
+  if(!np){ msg.textContent='새 비밀번호를 입력하세요.'; return; }
+  if(np!==nc){ msg.textContent='비밀번호가 일치하지 않습니다.'; return; }
+  const cfg=getConfig(); cfg.password=np; lsSet(LS_CFG,cfg);
+  msg.style.color='#16a34a'; msg.textContent='✅ 비밀번호가 변경되었습니다.';
+  document.getElementById('newPwInput').value='';
+  document.getElementById('newPwConfirm').value='';
+  setTimeout(()=>{ msg.textContent=''; msg.style.color=''; },3000);
+}
+
+function clearAllSubmissions(){
+  if(!confirm('모든 제출 데이터를 삭제합니다. 이 작업은 되돌릴 수 없습니다. 계속하시겠습니까?')) return;
+  lsSet(LS_SUBS,[]);
+  showToast('✅ 제출 데이터가 초기화되었습니다.','ok');
+}
+</script>
+
+<script>
+/* ══ 작성자 - 이름 검색 ══ */
+let selectedEmployee=null;
+
+function resetWriterSearch(){
+  selectedEmployee=null;
+  document.getElementById('writerSearchInput').value='';
+  document.getElementById('writerDropdown').classList.add('hidden');
+  document.getElementById('writerEmpCard').innerHTML='';
+  document.getElementById('writerSearchErr').textContent='';
+  document.getElementById('btnStartWrite').disabled=true;
+}
+
+function onWriterSearch(val){
+  if(selectedEmployee && val!==( selectedEmployee['이름']||selectedEmployee['성명']||'' )){
+    selectedEmployee=null;
+    document.getElementById('writerEmpCard').innerHTML='';
+  }
+  const data=getExcelData();
+  const hasData = data && data.employees && data.employees.length > 0;
+
+  if(!val.trim()){
+    document.getElementById('writerDropdown').classList.add('hidden');
+    document.getElementById('btnStartWrite').disabled=true;
+    return;
+  }
+
+  if(!hasData){
+    const dd=document.getElementById('writerDropdown');
+    dd.innerHTML='<div class="ac-item" style="color:#d97706;cursor:default">⚠️ 업로드된 명부가 없습니다. 이름을 직접 입력 후 [작성 시작]을 누르세요.</div>';
+    dd.classList.remove('hidden');
+    selectedEmployee={ '이름': val.trim(), '직책':'', '본부':'', '부문':'', '팀':'', '담당':'', '직무그룹':'' };
+    document.getElementById('btnStartWrite').disabled=false;
+    return;
+  }
+
+  const keyword=val.trim();
+  const results=(data.employees||[]).filter(e=>{
+    const nm=String(e['이름']||e['성명']||'');
+    return nm.includes(keyword);
+  }).slice(0,15);
+  renderWriterDropdown(results);
+  // 드롭다운 선택 전엔 버튼 비활성 (명부 있을 때)
+  if(!selectedEmployee) document.getElementById('btnStartWrite').disabled=true;
+}
+
+function getEmpName(e){ return e['이름']||e['성명']||''; }
+
+function renderWriterDropdown(results){
+  const dd=document.getElementById('writerDropdown');
+  if(!results.length){
+    dd.innerHTML='<div class="ac-item" style="color:#94a3b8;cursor:default">검색 결과가 없습니다.</div>';
+    dd.classList.remove('hidden'); return;
+  }
+  dd.innerHTML=results.map((e)=>{
+    const nm=getEmpName(e);
+    const detail=[e['직책'],e['본부'],e['부문'],e['팀'],e['담당']].filter(Boolean).join(' / ');
+    const encoded=encodeURIComponent(JSON.stringify(e));
+    return `<div class="ac-item" onmousedown="selectEmployee('${encoded}')">
+      <span class="ac-name">${esc(nm)}</span>
+      <span class="ac-detail">${esc(detail)}</span>
+    </div>`;
+  }).join('');
+  dd.classList.remove('hidden');
+}
+
+function selectEmployee(encoded){
+  const emp=JSON.parse(decodeURIComponent(encoded));
+  selectedEmployee=emp;
+  const nm=getEmpName(emp);
+  document.getElementById('writerSearchInput').value=nm;
+  document.getElementById('writerDropdown').classList.add('hidden');
+  document.getElementById('writerSearchErr').textContent='';
+  document.getElementById('btnStartWrite').disabled=false;
+  const fields=[
+    {lbl:'이름',val:nm},{lbl:'직책',val:emp['직책']},
+    {lbl:'본부',val:emp['본부']},{lbl:'부문',val:emp['부문']},
+    {lbl:'팀',val:emp['팀']},{lbl:'담당',val:emp['담당']}
+  ];
+  document.getElementById('writerEmpCard').innerHTML=`<div class="emp-card">
+    <div class="emp-card-title">✅ 선택된 직원 정보</div>
+    <div class="emp-card-grid">${fields.map(f=>`<div class="emp-card-item">
+      <div class="lbl">${f.lbl}</div><div class="val">${esc(f.val||'-')}</div>
+    </div>`).join('')}</div>
+  </div>`;
+}
+
+function scheduleCloseDropdown(){
+  setTimeout(()=>document.getElementById('writerDropdown').classList.add('hidden'),200);
+}
+
+function startWriting(){
+  const val = document.getElementById('writerSearchInput').value.trim();
+  if(!val){
+    document.getElementById('writerSearchErr').textContent='이름을 입력해주세요.';
+    document.getElementById('writerSearchInput').focus();
+    return;
+  }
+  if(!selectedEmployee){
+    selectedEmployee = { '이름': val, '직책':'', '본부':'', '부문':'', '팀':'', '담당':'', '직무그룹':'' };
+  }
+  initWriterForm(selectedEmployee);
+  showView('viewWriterForm');
+}
+
+/* ══ 작성자 - 검토 폼 ══ */
+let currentEmployee=null;
+let currentWriterTab='eci';
+let isSubmitted=false;
+
+function initWriterForm(emp){
+  currentEmployee=emp;
+  currentWriterTab='eci';
+
+  document.getElementById('wInfoName').textContent=getEmpName(emp)||'-';
+  document.getElementById('wInfoPos').textContent=emp['직책']||'-';
+  document.getElementById('wInfoTeam').textContent=emp['팀']||'-';
+
+  // 제출 여부 확인 (3개 탭 중 하나라도 submitted이면 전체 제출 완료 처리)
+  const subs=getSubmissions().filter(s=>s.authorName===getEmpName(emp));
+  isSubmitted=subs.some(s=>s.status==='submitted');
+
+  updateStatusBadge();
+  // 패널 초기화
+  ['eci','special','auxiliary'].forEach(t=>{
+    const id='writerPanel'+t.charAt(0).toUpperCase()+t.slice(1);
+    document.getElementById(id).innerHTML='';
+    document.getElementById(id).classList.toggle('hidden', t!=='eci');
+  });
+  document.querySelectorAll('.writer-tab').forEach(t=>t.classList.toggle('active',t.dataset.wtab==='eci'));
+  currentWriterTab='eci';
+  renderWriterTabContent('eci');
+  document.getElementById('saveStatusMsg').textContent='';
+}
+
+function updateStatusBadge(){
+  const badge=document.getElementById('wStatusBadge');
+  badge.innerHTML=isSubmitted
+    ?'<span class="badge badge-submitted">✅ 제출완료</span>'
+    :'<span class="badge badge-draft">✏️ 작성중</span>';
+  document.getElementById('btnTempSave').style.display=isSubmitted?'none':'';
+  document.getElementById('btnFinalSubmit').style.display=isSubmitted?'none':'';
+}
+
+function switchWriterTab(tab){
+  // 현재 탭 데이터 자동 저장 (탭 전환 시 입력값 유지)
+  try{
+    if(!isSubmitted && currentWriterTab){
+      const items=collectTabItems(currentWriterTab);
+      if(items.length) upsertSubmission(getEmpName(currentEmployee), currentWriterTab, items, 'draft');
+    }
+  }catch(e){ console.warn('[탭전환] 자동저장 실패:', e.message); }
+  currentWriterTab=tab;
+  document.querySelectorAll('.writer-tab').forEach(t=>t.classList.toggle('active',t.dataset.wtab===tab));
+  ['eci','special','auxiliary'].forEach(t=>{
+    const id='writerPanel'+t.charAt(0).toUpperCase()+t.slice(1);
+    document.getElementById(id).classList.toggle('hidden',t!==tab);
+  });
+  renderWriterTabContent(tab);
+}
+
+function getTabLabel(tab){ return {eci:'기존ECI',special:'특화ECI',auxiliary:'보조지표'}[tab]; }
+
+/* ══ 작성자 부서 기준으로 부서별직무현황 행 반환 ══ */
+function resolveDeptRows(emp){
+  const data=getExcelData();
+  if(!data||!data.deptJob||!data.deptJob.length) return [];
+
+  // 보임자명부의 '부서' 값 (정확한 부서명)
+  const empDept=String(emp['부서']||emp['팀']||emp['담당']||'').trim();
+  if(!empDept) return [];
+
+  // 부서별직무현황의 컬럼 중 '부서' 컬럼 찾기
+  const sample=data.deptJob[0]||{};
+  const allKeys=Object.keys(sample);
+  // 우선순위: '부서' > '팀' > '담당'
+  const deptCol=allKeys.find(k=>k==='부서')||allKeys.find(k=>/^부서/i.test(k))||
+                allKeys.find(k=>k==='팀')||allKeys.find(k=>/^팀/i.test(k))||
+                allKeys.find(k=>/부서|팀|담당/i.test(k))||'';
+
+  console.log('[ECI] 보임자명부 부서값:', empDept);
+  console.log('[ECI] 부서별직무현황 부서 컬럼:', deptCol);
+  console.log('[ECI] 부서별직무현황 부서값 샘플:', deptCol?[...new Set(data.deptJob.slice(0,10).map(r=>String(r[deptCol]||'')))]:'컬럼없음');
+
+  if(!deptCol) return [];
+
+  // 정확히 일치하는 행만 반환
+  const matched=data.deptJob.filter(r=>String(r[deptCol]||'').trim()===empDept);
+  console.log('[ECI] 부서 정확일치 행 수:', matched.length);
+
+  // 정확 일치 없으면 부분일치 시도
+  if(!matched.length){
+    const partial=data.deptJob.filter(r=>{
+      const v=String(r[deptCol]||'').trim();
+      return v.includes(empDept)||empDept.includes(v);
+    });
+    console.log('[ECI] 부서 부분일치 행 수:', partial.length);
+    return partial;
+  }
+  return matched;
+}
+
+/* ══ 팀에 해당하는 직무그룹 목록 반환 ══ */
+function resolveJobGroups(emp){
+  const rows=resolveDeptRows(emp);
+  const data=getExcelData();
+
+  // 직무그룹 컬럼명 동적 감지
+  let jgKey='직무그룹';
+  if(rows.length){
+    const keys=Object.keys(rows[0]);
+    jgKey=keys.find(k=>/직무그룹/i.test(k))||'직무그룹';
+  }
+
+  const jgs=[...new Set(rows.map(r=>String(r[jgKey]||'').trim()).filter(Boolean))];
+
+  // 보임자명부에 직무그룹 컬럼이 있으면 추가
+  const jgEmp=String(emp['직무그룹']||'').trim();
+  if(jgEmp&&!jgs.includes(jgEmp)) jgs.unshift(jgEmp);
+
+  console.log('[ECI] 매칭된 부서별직무현황 행 수:', rows.length);
+  console.log('[ECI] 추출된 직무그룹:', jgs);
+  return jgs;
+}
+
+function renderWriterTabContent(tab){
+  const emp=currentEmployee;
+  if(!emp) return;
+  const data=getExcelData();
+  if(!data){
+    const panelId='writerPanel'+tab.charAt(0).toUpperCase()+tab.slice(1);
+    document.getElementById(panelId).innerHTML='<div class="empty-notice">업로드된 데이터가 없습니다. 관리자에게 엑셀 업로드를 요청하세요.</div>';
+    return;
+  }
+  const panelId='writerPanel'+tab.charAt(0).toUpperCase()+tab.slice(1);
+  const panel=document.getElementById(panelId);
+
+  const tabLabel=getTabLabel(tab);
+  const authorName=getEmpName(emp);
+  // 저장된 제출 데이터에서 현재 탭 복원
+  const savedSub=getSubmissions().find(s=>s.authorName===authorName&&s.tab===tabLabel);
+  const savedMap={};
+  if(savedSub) savedSub.items.forEach(it=>{ savedMap[it.itemName]=it.updated; });
+  console.log('[탭복원]', tabLabel, '작성자:', authorName, '저장건수:', savedSub?savedSub.items.length:0);
+  const dis=isSubmitted?'disabled':'';
+  const teamName=String(emp['팀']||emp['부서']||'').trim();
+  const deptRows=resolveDeptRows(emp);
+  const jobGroups=resolveJobGroups(emp);
+
+  /* ── 부서별직무현황 요약 테이블 (ECI 탭에서만 표시) ── */
+  function makeDeptTable(){
+    if(!deptRows.length){
+      return `<div style="margin-bottom:14px;padding:10px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:.83rem;color:#92400e">
+        ⚠️ 팀(${esc(teamName||'-')})에 해당하는 부서별직무현황 정보가 없습니다.
+      </div>`;
+    }
+    const sk=Object.keys(deptRows[0]);
+    const jlC =sk.find(k=>/job.?level|^jl$/i.test(k.replace(/\s/g,'')))||'Job-Level';
+    const noteC=sk.find(k=>/비고/i.test(k))||'비고';
+    const jgC  =sk.find(k=>/직무그룹/i.test(k))||'직무그룹';
+    const abC  =sk.find(k=>/약어/i.test(k))||'직무(약어)';
+    return `<div style="margin-bottom:20px">
+      <div style="font-size:.85rem;font-weight:700;color:#1e3a8a;margin-bottom:8px;
+           padding:8px 14px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:0 6px 6px 0">
+        🏢 부서별 직무현황 &nbsp;|&nbsp; 팀: <strong>${esc(teamName)}</strong>
+      </div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.82rem">
+        <thead><tr style="background:#1d4ed8;color:#fff">
+          <th style="padding:8px 12px;border:1px solid #1e40af;text-align:left">직무그룹</th>
+          <th style="padding:8px 12px;border:1px solid #1e40af;text-align:left">직무(약어)</th>
+          <th style="padding:8px 12px;border:1px solid #1e40af;text-align:center">Job-Level</th>
+          <th style="padding:8px 12px;border:1px solid #1e40af;text-align:left">비고</th>
+        </tr></thead>
+        <tbody>${deptRows.map(r=>`
+          <tr>
+            <td style="padding:7px 12px;border:1px solid #e2e8f0;font-weight:600;color:#1d4ed8">${esc(r[jgC]||'')}</td>
+            <td style="padding:7px 12px;border:1px solid #e2e8f0">${esc(r[abC]||r['직무']||'')}</td>
+            <td style="padding:7px 12px;border:1px solid #e2e8f0;text-align:center">
+              <span style="background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:700">${esc(r[jlC]||'')}</span>
+            </td>
+            <td style="padding:7px 12px;border:1px solid #e2e8f0;color:#64748b">${esc(r[noteC]||'')}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>`;
+  }
+
+  /* ══ 기존ECI 탭 — 직무별 탭 구조 ══ */
+  if(tab==='eci'){
+    if(!data){ panel.innerHTML='<div class="empty-notice">업로드된 데이터가 없습니다.</div>'; return; }
+    if(!deptRows.length){
+      panel.innerHTML=`<div class="empty-notice">소속 부서(${esc(teamName||'-')})에 해당하는 부서별직무현황 정보가 없습니다.</div>`;
+      return;
+    }
+    const dSample=deptRows[0]; const dKeys=Object.keys(dSample);
+    const dJgKey=dKeys.find(k=>/직무그룹/i.test(k))||'직무그룹';
+    const dAbbrKey=dKeys.find(k=>/약어/i.test(k))||dKeys.find(k=>/직무/i.test(k)&&!/직무그룹/i.test(k))||'직무(약어)';
+    const dJlKey=dKeys.find(k=>/job.?level|^jl$/i.test(k.replace(/\s/g,'')))||'Job-Level';
+    const dNoteKey=dKeys.find(k=>/비고/i.test(k))||'비고';
+    const eciAll=data.eci||[];
+    let eciJgKey='직무그룹',eciTypeKey='ECI',glKey='GL',asIsKey='AS-IS';
+    if(eciAll.length&&eciAll[0]){const ek=Object.keys(eciAll[0]);
+      eciJgKey=ek.find(k=>/직무그룹/i.test(k))||'직무그룹';
+      eciTypeKey=ek.find(k=>/^eci$/i.test(k.trim()))||ek.find(k=>/구분/i.test(k))||'ECI';
+      glKey=ek.find(k=>/^gl$/i.test(k.trim()))||'GL';
+      asIsKey=ek.find(k=>/as.?is|내용/i.test(k.replace(/\s/g,'')))||ek.find(k=>![eciJgKey,eciTypeKey,glKey].includes(k)&&eciAll.some(r=>String(r[k]||'').length>5))||ek[ek.length-1]||'AS-IS';
+    }
+
+    // 직무그룹별로 그룹핑 (동일 직무그룹의 약어들을 하나로 묶음)
+    const jgMap=new Map(); // key: 직무그룹, value: {jl, notes:[], abbrs:[], ecis:[]}
+    deptRows.forEach(job=>{
+      const jg=String(job[dJgKey]||'').trim();
+      const abbr=String(job[dAbbrKey]||job['직무']||'').trim();
+      const jl=String(job[dJlKey]||'');
+      const note=String(job[dNoteKey]||'');
+      if(!jg) return;
+      if(!jgMap.has(jg)){
+        const ecis=eciAll.filter(e=>String(e[eciJgKey]||'').trim()===jg);
+        jgMap.set(jg,{jl, abbrs:[], notes:[], ecis});
+      }
+      const g=jgMap.get(jg);
+      if(abbr&&!g.abbrs.includes(abbr)) g.abbrs.push(abbr);
+      if(note&&!g.notes.includes(note)) g.notes.push(note);
+    });
+
+    const jobList=[...jgMap.entries()]; // [[jg, {jl, abbrs, notes, ecis}],...]
+
+    // 상단: 검토 필요 직무그룹 버튼
+    let html=`<div style="margin-bottom:20px">
+      <div style="font-size:14px;font-weight:700;color:#1e293b;margin-bottom:12px">📋 검토 필요 직무그룹</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px" id="eciJobNav">`;
+    jobList.forEach(([jg,info],idx)=>{
+      html+=`<button onclick="showEciJob(${idx})" id="eciNavBtn${idx}"
+        style="background:#f1f5f9;color:#334155;border:2px solid #cbd5e1;font-size:14px;padding:9px 20px;border-radius:8px;cursor:pointer;transition:all .15s;font-weight:700">
+        ${esc(jg)}
+      </button>`;
+    });
+    html+=`</div></div>`;
+
+    // 각 직무그룹별 ECI 테이블
+    jobList.forEach(([jg,info],idx)=>{
+      const {jl,abbrs,notes,ecis}=info;
+      const noteStr=notes.filter(Boolean).join(', ');
+      html+=`<div class="eci-job-section" id="eciJobSection${idx}" style="${idx>0?'display:none':''}">
+        <div style="padding:12px 18px;background:#f8fafc;border-bottom:3px solid #2563eb;margin-bottom:0;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+          <span style="font-size:16px;font-weight:800;color:#1e3a8a">${esc(jg)}</span>
+          <span style="font-size:14px;color:#475569">JL: <strong>${esc(jl)}</strong></span>
+          <span style="font-size:13px;color:#64748b">직무: ${esc(abbrs.join(', '))}</span>
+          ${noteStr?`<span style="font-size:13px;color:#92400e;background:#fef3c7;padding:3px 10px;border-radius:4px">${esc(noteStr)}</span>`:''}
+        </div>`;
+
+      if(!ecis.length){
+        html+=`<div class="empty-notice">해당 직무그룹의 ECI 항목이 없습니다.</div>`;
+      } else {
+        html+=`<table class="eci-table" style="width:100%;table-layout:fixed">
+          <thead><tr>
+            <th style="width:80px;text-align:center">ECI</th>
+            <th style="width:55px;text-align:center">GL</th>
+            <th style="width:auto">AS-IS</th>
+            <th class="col-tobe" style="width:auto">TO-BE</th>
+            <th style="width:120px;text-align:center">비고</th>
+          </tr></thead><tbody>`;
+        ecis.forEach((eci,ei)=>{
+          const eciType=String(eci[eciTypeKey]||'');
+          const gl=String(eci[glKey]||'');
+          const asis=String(eci[asIsKey]||'');
+          const name=`${jg}|${eciType}|${gl}`;
+          const val=savedMap[name]||'';
+          const eciLower=eciType.toLowerCase();
+          const borderClass=eciLower.includes('expertise')?'border-expertise':eciLower.includes('complexity')?'border-complexity':'border-other';
+          const glNum=gl.replace(/[^0-9]/g,'');
+          const glClass=glNum==='1'?'gl-1':glNum==='2'?'gl-2':glNum==='3'?'gl-3':glNum==='4'?'gl-4':'gl-1';
+          html+=`<tr class="${borderClass}">
+            <td style="text-align:center;font-weight:700;font-size:14px">${esc(eciType)||'-'}</td>
+            <td style="text-align:center">${gl?`<span class="gl-badge ${glClass}">${esc(gl)}</span>`:'-'}</td>
+            <td class="cell-asis">${esc(asis)||'-'}</td>
+            <td class="cell-tobe">
+              <textarea data-item="${esc(name)}" placeholder="수정 내용 입력" ${dis} rows="3"
+                oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';checkEciComplete()">${esc(val)}</textarea>
+            </td>
+            <td style="text-align:center;font-size:13px;color:#64748b;word-break:keep-all;white-space:normal">${esc(noteStr)||'-'}</td>
+          </tr>`;
+        });
+        html+=`</tbody></table>`;
+      }
+      html+=`</div>`;
+    });
+
+    panel.innerHTML=html;
+    panel.querySelectorAll('textarea').forEach(ta=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';});
+    // 첫번째 네비 버튼 활성화
+    if(jobList.length) highlightEciNav(0);
+    return;
+  }
+  /* ══ 특화ECI 탭 ══ */
+  if(tab==='special'){
+    if(!data){ panel.innerHTML='<div class="empty-notice">업로드된 데이터가 없습니다.</div>'; return; }
+
+    // 검토 필요 직무그룹 (ECI탭과 동일한 기준)
+    const dSample=deptRows[0]||{};
+    const dKeys=Object.keys(dSample);
+    const dJgKey=dKeys.find(k=>/직무그룹/i.test(k))||'직무그룹';
+    const myJobGroups=[...new Set(deptRows.map(r=>String(r[dJgKey]||'').trim()).filter(Boolean))];
+
+    // 특화ECI 시트 컬럼 감지
+    const seciAll=data.specialEci||[];
+    const sk=seciAll[0]?Object.keys(seciAll[0]):[];
+    const sJgKey=sk.find(k=>/직무그룹/i.test(k))||'직무그룹';
+    const sJlKey=sk.find(k=>/job.?level|^jl$/i.test(k.replace(/\s/g,'')))||'Job-Level';
+    const sEciKey=sk.find(k=>/^eci$/i.test(k.trim()))||sk.find(k=>/eci구분|구분/i.test(k))||'ECI';
+    const sGlKey=sk.find(k=>/^gl$/i.test(k.trim()))||'GL';
+    const sContentKey=sk.find(k=>/특화eci|특화/i.test(k))||sk.find(k=>/내용/i.test(k))||'특화ECI';
+    const sDeptKey=sk.find(k=>k==='부서')||sk.find(k=>/^부서|팀/i.test(k))||'부서';
+
+    // 해당 부서의 기존 특화ECI
+    const empDept=String(emp['부서']||emp['팀']||emp['담당']||'').trim();
+    let items=seciAll.filter(r=>{
+      const v=String(r[sDeptKey]||r['팀']||r['부서']||'').trim();
+      return v===empDept||v.includes(empDept)||empDept.includes(v);
+    });
+    if(!items.length) items=seciAll.filter(r=>myJobGroups.includes(String(r[sJgKey]||'').trim()));
+
+    let html=`
+    <!-- 검토 필요 직무그룹 참고 -->
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 18px;margin-bottom:20px">
+      <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:8px">📌 검토 필요 직무그룹 (참고)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${myJobGroups.map(jg=>`<span style="background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;padding:5px 14px;border-radius:6px;font-size:13px;font-weight:600">${esc(jg)}</span>`).join('')}
+        ${!myJobGroups.length?'<span style="color:#94a3b8;font-size:13px">해당 부서의 직무그룹이 없습니다.</span>':''}
+      </div>
+    </div>
+
+    <!-- 특화ECI 작성 영역 -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="font-size:15px;font-weight:700;color:#1e293b">📋 특화ECI 작성 <span style="font-size:12px;color:#94a3b8;font-weight:400">(※ 필요시에만)</span></div>
+      <button onclick="addSpecialEciRow()" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer">➕ 행 추가</button>
+    </div>
+
+    <table class="eci-table" style="width:100%;table-layout:fixed">
+      <thead><tr>
+        <th style="width:35px">NO</th>
+        <th style="width:100px">직무그룹</th>
+        <th style="width:55px">JL</th>
+        <th style="width:80px">ECI</th>
+        <th style="width:50px">GL</th>
+        <th>특화ECI 내용</th>
+      </tr></thead>
+      <tbody id="seciTbody">`;
+
+    if(items.length){
+      items.forEach((r,i)=>{
+        const jg=String(r[sJgKey]||'').trim();
+        const jl=String(r[sJlKey]||'');
+        const eci=String(r[sEciKey]||'');
+        const gl=String(r[sGlKey]||'');
+        const content=String(r[sContentKey]||'');
+        const name=`seci|${jg}|${jl}|${gl}|${i}`;
+        const val=savedMap[name]||content;
+        html+=`<tr>
+          <td style="text-align:center;color:#94a3b8">${i+1}</td>
+          <td style="text-align:center;font-weight:600;color:#1e40af">${esc(jg)}</td>
+          <td style="text-align:center">${esc(jl)}</td>
+          <td style="text-align:center;font-weight:600">${esc(eci)}</td>
+          <td style="text-align:center">${gl?`<span class="gl-badge gl-${gl.replace(/[^0-9]/g,'')||'1'}">${esc(gl)}</span>`:'-'}</td>
+          <td class="cell-tobe">
+            <textarea data-item="${esc(name)}" rows="2" ${dis}
+              oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
+              placeholder="특화ECI 내용을 입력하세요">${esc(val)}</textarea>
+          </td>
+        </tr>`;
+      });
+    } else {
+      html+=`<tr id="seciEmptyRow"><td colspan="6" style="text-align:center;padding:32px;color:#94a3b8;font-size:13px">
+        기존 작성된 특화ECI가 없습니다. [행 추가] 버튼으로 새로 작성하세요.
+      </td></tr>`;
+    }
+
+    html+=`</tbody></table>`;
+    panel.innerHTML=html;
+    panel.querySelectorAll('textarea').forEach(ta=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';});
+    return;
+  }
+
+  /* ══ 보조지표 탭 ══ */
+  {
+    if(!data){ panel.innerHTML='<div class="empty-notice">업로드된 데이터가 없습니다.</div>'; return; }
+    if(!jobGroups.length){ panel.innerHTML=`<div class="empty-notice">소속 팀(${esc(teamName||'-')})의 직무그룹을 찾을 수 없습니다.</div>`; return; }
+    const items=(data.auxiliary||[]).filter(r=>jobGroups.includes(String(r['직무그룹']||'').trim()));
+    if(!items.length){ panel.innerHTML=`<div class="empty-notice">직무그룹 [${esc(jobGroups.join(', '))}]의 보조지표 항목이 없습니다.</div>`; return; }
+    let html='';
+    items.forEach((r,i)=>{
+      const jg  =String(r['직무그룹']||'').trim();
+      const jl  =String(r['JL']||r['Job-Level']||'');
+      const gl  =String(r['GL']||'');
+      const req =String(r['필수경험']||r['AS-IS']||r['필수']||'');
+      const min =String(r['최소경험']||r['AS-IS_1']||r['최소']||'');
+      const name=`${jg}|${jl}|${gl}|${i}`;
+      const val =savedMap[name]||'';
+      html+=`<div class="review-item">
+        <div class="review-item-header">
+          <span class="review-item-number">${i+1}</span>
+          직무그룹: <strong>${esc(jg)}</strong>
+          ${jl?` &nbsp;|&nbsp; JL: <strong>${esc(jl)}</strong>`:''}
+          ${gl?` &nbsp;|&nbsp; GL: <strong>${esc(gl)}</strong>`:''}
+        </div>
+        <div class="review-item-body">
+          <div class="review-col">
+            <div class="review-col-header">📄 AS-IS (기존)</div>
+            <div class="review-col-content">
+              ${req?`<div style="margin-bottom:6px"><span style="font-size:.72rem;color:#64748b;font-weight:700">필수경험</span><br>${esc(req)}</div>`:''}
+              ${min?`<div><span style="font-size:.72rem;color:#64748b;font-weight:700">최소경험</span><br>${esc(min)}</div>`:''}
+              ${!req&&!min?'<span style="color:#94a3b8">-</span>':''}
+            </div>
+          </div>
+          <div class="review-col">
+            <div class="review-col-header">✏️ 수정 및 의견</div>
+            <textarea class="review-textarea" data-item="${esc(name)}" placeholder="수정 내용 또는 의견을 입력하세요" ${dis}
+              oninput="autoResize(this)">${esc(val)}</textarea>
+          </div>
+        </div>
+      </div>`;
+    });
+    panel.innerHTML=html;
+    panel.querySelectorAll('textarea').forEach(autoResize);
+  }
+}
+
+function autoResize(ta){ ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; }
+
+/* ══ ECI 직무 네비게이션 ══ */
+function showEciJob(idx){
+  document.querySelectorAll('.eci-job-section').forEach((s,i)=>{
+    s.style.display=i===idx?'':'none';
+  });
+  highlightEciNav(idx);
+}
+function highlightEciNav(idx){
+  document.querySelectorAll('#eciJobNav button').forEach((b,i)=>{
+    if(i===idx){
+      b.style.background='#2563eb';b.style.color='#fff';b.style.borderColor='#2563eb';
+    } else {
+      b.style.background='#f1f5f9';b.style.color='#334155';b.style.borderColor='#cbd5e1';
+    }
+  });
+}
+function checkEciComplete(){
+  const panel=document.getElementById('writerPanelEci');
+  const allTA=panel.querySelectorAll('textarea[data-item]');
+  const empty=[...allTA].filter(t=>!t.value.trim());
+  const btn=document.getElementById('btnFinalSubmit');
+  if(empty.length){
+    btn.title=`미입력 ${empty.length}건 남음`;
+  } else {
+    btn.title='모든 항목 입력 완료';
+  }
+}
+
+/* ══ 특화ECI 행 추가 ══ */
+function addSpecialEciRow(){
+  const tbody=document.getElementById('seciTbody');
+  if(!tbody) return;
+  // 빈 행 안내 메시지 제거
+  const emptyRow=document.getElementById('seciEmptyRow');
+  if(emptyRow) emptyRow.remove();
+  const no=tbody.rows.length+1;
+  const key=`seci_new_${Date.now()}`;
+  const tr=document.createElement('tr');
+  tr.style.background='#f0fdf4';
+  tr.innerHTML=`
+    <td style="text-align:center;color:#94a3b8">${no}</td>
+    <td style="padding:4px"><input type="text" placeholder="직무그룹" data-col="직무그룹" style="width:100%;padding:7px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;text-align:center"/></td>
+    <td style="padding:4px"><input type="text" placeholder="JL" data-col="JL" style="width:100%;padding:7px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;text-align:center;box-sizing:border-box"/></td>
+    <td style="padding:4px"><input type="text" placeholder="ECI" data-col="ECI" style="width:100%;padding:7px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;text-align:center;box-sizing:border-box"/></td>
+    <td style="padding:4px"><input type="text" placeholder="GL" data-col="GL" style="width:100%;padding:7px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;text-align:center;box-sizing:border-box"/></td>
+    <td class="cell-tobe">
+      <textarea data-item="${key}" rows="2" placeholder="특화ECI 내용을 입력하세요"
+        oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+    </td>`;
+  tbody.appendChild(tr);
+  tr.querySelector('input').focus();
+}
+</script>
+
+<script>
+/* ══ 작성자 - 임시저장 & 최종제출 ══ */
+function collectTabItems(tab){
+  const panelId='writerPanel'+tab.charAt(0).toUpperCase()+tab.slice(1);
+  const panel=document.getElementById(panelId);
+  const emp=currentEmployee;
+  const data=getExcelData()||{};
+  const jgs=resolveJobGroups(emp);
+
+  let dataItems=[];
+  if(tab==='eci')          dataItems=(data.eci||[]).filter(r=>jgs.includes(String(r['직무그룹']||'').trim()));
+  else if(tab==='special') dataItems=(data.specialEci||[]).filter(r=>jgs.includes(String(r['직무그룹']||'').trim()));
+  else                     dataItems=(data.auxiliary||[]).filter(r=>jgs.includes(String(r['직무그룹']||'').trim()));
+
+  const items=[];
+  panel.querySelectorAll('[data-item]').forEach(el=>{
+    const itemName=el.dataset.item;
+    const val = el.tagName==='TEXTAREA' ? el.value : (el.value||el.textContent);
+    let original='';
+    if(tab==='eci'){
+      const idx=parseInt(itemName.split('|').pop());
+      const row=dataItems[idx];
+      if(row){ const sk=Object.keys(row); const eciC=sk.find(k=>/eci.*내용|내용/i.test(k.replace(/\s/g,'')))||sk.find(k=>/eci/i.test(k)&&!/직무그룹|job|^jl$|^gl$/i.test(k))||'ECI내용'; original=String(row[eciC]||row['ECI내용']||row['내용']||row['AS-IS']||''); }
+    } else if(tab==='special'){
+      const idx=parseInt(itemName.split('|').pop());
+      original=isNaN(idx)?'':String(dataItems[idx]?.['특화ECI']||dataItems[idx]?.['내용']||dataItems[idx]?.['AS-IS']||'');
+    } else {
+      const idx=parseInt(itemName.split('|').pop());
+      const row=dataItems[idx];
+      original=row?String(row['필수경험']||row['AS-IS']||'')+'\n'+String(row['최소경험']||row['AS-IS_1']||''):'';
+    }
+    items.push({itemName, original:original.trim(), updated:val});
+  });
+  return items;
+}
+
+function upsertSubmission(name, tab, items, status){
+  const subs=getSubmissions();
+  const tabLabel=getTabLabel(tab);
+  const emp=currentEmployee;
+  const now=new Date().toISOString();
+  const idx=subs.findIndex(s=>s.authorName===name&&s.tab===tabLabel);
+  const record={
+    id: idx>=0?subs[idx].id:genId(),
+    authorName:name, position:emp['직책']||'', jobGroup:resolveJobGroups(emp).join(','),
+    department:{본부:emp['본부']||'',부문:emp['부문']||'',팀:emp['팀']||'',담당:emp['담당']||''},
+    tab:tabLabel, items, status,
+    savedAt:now,
+    submittedAt: status==='submitted' ? now : (idx>=0?subs[idx].submittedAt:null)
+  };
+  if(idx>=0) subs[idx]=record; else subs.push(record);
+  lsSet(LS_SUBS,subs);
+}
+
+function tempSave(){
+  if(isSubmitted) return;
+  try{
+    const items=collectTabItems(currentWriterTab);
+    const tabLabel=getTabLabel(currentWriterTab);
+    upsertSubmission(getEmpName(currentEmployee), currentWriterTab, items, 'draft');
+    document.getElementById('saveStatusMsg').textContent='💾 임시저장 완료 ('+fmtTime(new Date().toISOString())+')';
+    showToast('✅ 저장되었습니다.','ok');
+  }catch(err){
+    console.error('[임시저장 오류]', err);
+    showToast('⚠️ 저장 실패: '+err.message,'err');
+  }
+}
+
+function finalSubmit(){
+  if(isSubmitted) return;
+  if(!confirm('최종 제출하시겠습니까? 제출 후 수정이 불가합니다.')) return;
+
+  const tabs=['eci','special','auxiliary'];
+  const allItems={};
+
+  // 미렌더된 탭을 임시로 렌더하여 항목 수집
+  tabs.forEach(t=>{
+    const panelId='writerPanel'+t.charAt(0).toUpperCase()+t.slice(1);
+    const panel=document.getElementById(panelId);
+    if(!panel.querySelector('[data-item]')&&!panel.querySelector('.empty-notice')){
+      renderWriterTabContent(t);
+    }
+    // ECI 탭 내부 숨겨진 섹션 모두 표시 (수집용)
+    panel.querySelectorAll('.eci-job-section').forEach(s=>s.style.display='');
+    allItems[t]=collectTabItems(t);
+  });
+
+  // 미입력 검사 (항목이 있는 탭만)
+  for(const t of tabs){
+    const items=allItems[t];
+    if(items.length>0){
+      const empty=items.filter(it=>!it.updated.trim());
+      if(empty.length){
+        showToast(`⚠️ [${getTabLabel(t)}] 탭에 미입력 항목이 ${empty.length}건 있습니다.`,'err');
+        switchWriterTab(t);
+        return;
+      }
+    }
+  }
+
+  // 저장
+  tabs.forEach(t=>{
+    if(allItems[t].length>0) upsertSubmission(getEmpName(currentEmployee), t, allItems[t], 'submitted');
+  });
+
+  isSubmitted=true;
+  updateStatusBadge();
+  // 현재 탭 다시 렌더 (readonly 적용)
+  renderWriterTabContent(currentWriterTab);
+  document.getElementById('saveStatusMsg').textContent='✅ 최종 제출 완료 ('+fmtTime(new Date().toISOString())+')';
+  showToast('✅ 최종 제출이 완료되었습니다.','ok');
+}
+
+/* ══ 초기화 ══ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  showView('viewLanding');
+  initLanding();
+});
+</script>
+</body>
+</html>
